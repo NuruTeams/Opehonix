@@ -15,10 +15,12 @@ import { createRoutes as searchRoutes } from "./routes/search.js";
 import { createRoutes as scheduledRoutes } from "./routes/scheduled.js";
 import { createRoutes as communityRoutes } from "./routes/community.js";
 import { createRoutes as voiceRoutes } from "./routes/voice.js";
+import { createRoutes as powerupsRoutes } from "./routes/powerups.js";
 
 const factories = [
   authRoutes,
   socialRoutes,
+  powerupsRoutes,
   billingRoutes,
   scheduledRoutes,
   searchRoutes,

@@ -46,9 +46,18 @@ export function createRoutes(context) {
       const guild = context.guildById(body.identity_guild_id);
       if (
         body.identity_enabled &&
-        (!guild || !context.identity.profile(guild).tag)
+        (!guild ||
+          !context.identity.available(guild) ||
+          !context.identity.profile(guild).tag)
       )
-        return fail(400, "Choose a joined guild with a tag");
+        return fail(
+          400,
+          "Choose a joined guild with an active Server Tag powerup",
+        );
+      context.accounts.actor().guildIdentityPreference = {
+        guild_id: guild?.id ?? null,
+        enabled: body.identity_enabled,
+      };
       state.user.primary_guild = guild
         ? {
             identity_guild_id: guild.id,

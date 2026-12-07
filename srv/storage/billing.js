@@ -219,7 +219,10 @@ export function createBilling(core, options = {}) {
           .map((slot) => slot.premium_guild_subscription),
       );
       const count = applied.length;
-      const tier = count >= 14 ? 3 : count >= 7 ? 2 : count >= 2 ? 1 : 0;
+      const tagState = core.identity.boostState(guild, count);
+      const levelCount = count - tagState.spent;
+      const tier =
+        levelCount >= 14 ? 3 : levelCount >= 7 ? 2 : levelCount >= 2 ? 1 : 0;
       const managed = [
         "INVITE_SPLASH",
         "ANIMATED_ICON",
@@ -235,17 +238,22 @@ export function createBilling(core, options = {}) {
         ...(tier >= 1 ? managed.slice(0, 2) : []),
         ...(tier >= 2 ? managed.slice(2, 4) : []),
         ...(tier >= 3 ? managed.slice(4) : []),
-      ];
+      ].sort();
       const featuresChanged =
         JSON.stringify(guild.features) !== JSON.stringify(features);
-      if (
+      const guildChanged =
         guild.premium_subscription_count !== count ||
         guild.premium_tier !== tier ||
-        featuresChanged
-      ) {
+        featuresChanged ||
+        guild.premium_boost_allocation?.tag !== tagState.spent;
+      if (guildChanged) {
         guild.premium_subscription_count = count;
         guild.premium_tier = tier;
         guild.features = features;
+        guild.premium_boost_allocation = {
+          tag: tagState.spent,
+          levels: levelCount,
+        };
         guild.max_bitrate = tierBitrates[tier];
         guild.max_emojis = [50, 100, 150, 250][tier];
         guild.max_stickers = [5, 15, 30, 60][tier];
@@ -259,8 +267,22 @@ export function createBilling(core, options = {}) {
           channel.bitrate = guild.max_bitrate;
           if (notify) emit("CHANNEL_UPDATE", channel);
         }
-        if (notify) emit("GUILD_UPDATE", guild);
         changed = true;
+      }
+      const identityChanged = core.identity.sync(guild, notify);
+      if (identityChanged) changed = true;
+      core.identity.notifyBoostState(guild, tagState.previous, notify);
+      if (notify && (guildChanged || identityChanged)) {
+        emit("GUILD_UPDATE", guild);
+        emit("GUILD_APPLIED_BOOSTS_UPDATE", {
+          guild_id: guild.id,
+          applied_boosts: applied,
+          boost_count: {
+            available: levelCount,
+            spent: tagState.spent,
+            is_loading: false,
+          },
+        });
       }
       for (const member of guild.members) {
         const first =

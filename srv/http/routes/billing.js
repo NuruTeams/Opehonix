@@ -1,5 +1,6 @@
 import { plans, applicationId } from "../../config/catalog.js";
 import { BOOST_COOLDOWN } from "../../storage/billing.js";
+import { tagListing } from "../../config/powerups.js";
 
 export function createRoutes(core) {
   const { accounts, id, save } = core;
@@ -160,17 +161,19 @@ export function createRoutes(core) {
       path === `/store/published-listings/applications/${applicationId}`
     ) {
       return ok(
-        [...new Set(plans.map((plan) => plan.sku_id))].map((skuId) => {
-          const plan = plans.find((item) => item.sku_id === skuId);
-          return {
-            id: skuId,
-            name: plan.name,
-            type: 5,
-            application_id: applicationId,
-            price: { amount: plan.price, currency: "usd" },
-            flags: 0,
-          };
-        }),
+        [...new Set(plans.map((plan) => plan.sku_id))]
+          .map((skuId) => {
+            const plan = plans.find((item) => item.sku_id === skuId);
+            return {
+              id: skuId,
+              name: plan.name,
+              type: 5,
+              application_id: applicationId,
+              price: { amount: plan.price, currency: "usd" },
+              flags: 0,
+            };
+          })
+          .concat(tagListing()),
       );
     }
     if (

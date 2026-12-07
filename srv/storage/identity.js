@@ -1,6 +1,75 @@
 import { createHash } from "node:crypto";
+import { serverTag, tagListing } from "../config/powerups.js";
 
 export function createIdentity(core) {
+  const available = (guild) => guild.tag_powerup?.active === true;
+  function entitlement(guild, deleted = false) {
+    return {
+      id: guild.tag_powerup.id,
+      sku_id: serverTag.id,
+      guild_id: guild.id,
+      user_id: guild.tag_powerup.user_id,
+      type: 8,
+      starts_at: guild.tag_powerup.created_at,
+      ends_at: deleted ? new Date(core.billing.now()).toISOString() : null,
+      deleted,
+      sku: {
+        ...tagListing().sku,
+        product_id: serverTag.id,
+        tenant_metadata: {
+          powerup: {
+            guild_features: [serverTag.feature],
+            boost_price: serverTag.cost,
+          },
+        },
+      },
+      metadata: { num_expiring_boosts: 0 },
+    };
+  }
+  function entitlements(guild) {
+    return available(guild) ? [entitlement(guild)] : [];
+  }
+  function boostState(guild, total) {
+    const active = !!guild.tag_powerup?.enabled && total >= serverTag.cost;
+    const previous = guild.tag_powerup?.active ?? false;
+    if (guild.tag_powerup) guild.tag_powerup.active = active;
+    return { active, previous, spent: active ? serverTag.cost : 0 };
+  }
+  function notifyBoostState(guild, previous, notify) {
+    if (!notify || previous === available(guild)) return;
+    core.emit(
+      available(guild)
+        ? "GUILD_POWERUP_ENTITLEMENTS_CREATE"
+        : "GUILD_POWERUP_ENTITLEMENTS_DELETE",
+      {
+        guild_id: guild.id,
+        num_expiring_boosts: 0,
+        entitlements: available(guild)
+          ? entitlements(guild)
+          : [entitlement(guild, true)],
+      },
+    );
+  }
+  function toggle(guild, enabled) {
+    if (
+      enabled &&
+      !guild.tag_powerup?.active &&
+      guild.premium_subscription_count < serverTag.cost
+    )
+      return "Server Tag requires 3 active boosts allocated separately from server levels";
+    if (enabled && !guild.tag_powerup)
+      guild.tag_powerup = {
+        id: core.id(),
+        user_id: core.accounts.currentId(),
+        created_at: new Date(core.billing.now()).toISOString(),
+        enabled: false,
+        active: false,
+      };
+    if (guild.tag_powerup) guild.tag_powerup.enabled = enabled;
+    core.billing.recalculate();
+    core.save();
+    return null;
+  }
   function profile(guild) {
     guild.server_profile ??= {};
     const value = guild.server_profile;
@@ -24,27 +93,58 @@ export function createIdentity(core) {
     return value;
   }
   function sync(guild, notify = true) {
+    let changed = false;
     const value = profile(guild);
+    const previousFeatures = JSON.stringify(guild.features);
     guild.features = [
       ...new Set(
         (guild.features ?? []).filter((feature) => feature !== "GUILD_TAGS"),
       ),
     ];
-    if (value.tag) guild.features.push("GUILD_TAGS");
+    if (available(guild)) guild.features.push(serverTag.feature);
+    guild.features.sort();
+    if (previousFeatures !== JSON.stringify(guild.features)) changed = true;
+    const premiumFeatures = {
+      ...guild.premium_features,
+      features: [
+        ...(guild.premium_features?.features ?? []).filter(
+          (feature) => feature !== serverTag.feature,
+        ),
+        ...(available(guild) ? [serverTag.feature] : []),
+      ],
+      additional_emoji_slots:
+        guild.premium_features?.additional_emoji_slots ?? 0,
+      additional_sticker_slots:
+        guild.premium_features?.additional_sticker_slots ?? 0,
+      additional_sound_slots:
+        guild.premium_features?.additional_sound_slots ?? 0,
+    };
+    if (
+      JSON.stringify(guild.premium_features) !== JSON.stringify(premiumFeatures)
+    )
+      changed = true;
+    guild.premium_features = premiumFeatures;
     for (const account of core.accounts.database.accounts) {
       const selected = account.user.primary_guild;
       if (selected?.identity_guild_id !== guild.id) continue;
+      account.guildIdentityPreference ??= {
+        guild_id: guild.id,
+        enabled: selected.identity_enabled,
+      };
       const identity = {
         identity_guild_id: guild.id,
         identity_enabled:
-          selected.identity_enabled &&
+          account.guildIdentityPreference.guild_id === guild.id &&
+          account.guildIdentityPreference.enabled &&
+          available(guild) &&
           !!value.tag &&
           core.accounts.memberOf(guild, account.user.id),
-        tag: value.tag,
-        badge: value.badge_hash,
+        tag: available(guild) ? value.tag : null,
+        badge: available(guild) ? value.badge_hash : null,
       };
       if (JSON.stringify(selected) === JSON.stringify(identity)) continue;
       account.user.primary_guild = identity;
+      changed = true;
       if (notify)
         core.emit("USER_UPDATE", {
           ...account.user,
@@ -60,8 +160,25 @@ export function createIdentity(core) {
           core.emit("GUILD_MEMBER_UPDATE", { ...member, guild_id: shared.id });
       }
     }
+    return changed;
   }
   function update(guild, body) {
+    const tagChanges = [
+      "tag",
+      "badge",
+      "badge_color",
+      "badge_color_primary",
+      "badge_color_secondary",
+    ];
+    const clearing =
+      body.tag === null &&
+      tagChanges.every((key) => key === "tag" || body[key] === undefined);
+    if (
+      !available(guild) &&
+      !clearing &&
+      tagChanges.some((key) => body[key] !== undefined)
+    )
+      return "Activate the Server Tag powerup with 3 boosts before configuring a tag";
     if (
       body.tag !== undefined &&
       body.tag !== null &&
@@ -119,6 +236,14 @@ export function createIdentity(core) {
     core.commit("GUILD_UPDATE", guild);
     return null;
   }
-  for (const guild of core.accounts.database.guilds) sync(guild, false);
-  return { profile, sync, update };
+  return {
+    profile,
+    sync,
+    update,
+    available,
+    entitlements,
+    boostState,
+    notifyBoostState,
+    toggle,
+  };
 }

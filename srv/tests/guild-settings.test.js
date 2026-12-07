@@ -44,6 +44,17 @@ test(
       400,
     );
     await api(`/channels/${voice.id}`, "PATCH", { user_limit: -1 }, 400);
+    const boost = plans.find((plan) => plan.boosts);
+    await api("/users/@me/billing/subscriptions", "POST", {
+      items: [{ plan_id: boost.id, quantity: 3 }],
+    });
+    const slots = await api("/users/@me/guilds/premium/subscription-slots");
+    await api(`/guilds/${guild.id}/premium/subscriptions`, "PUT", {
+      user_premium_guild_subscription_slot_ids: slots.map((slot) => slot.id),
+    });
+    await api(`/guilds/${guild.id}/powerups`, "POST", {
+      sku_id: "100000000000009001",
+    });
     await api(`/guilds/${guild.id}/profile`, "PATCH", {
       tag: "NRU",
       badge: 2,

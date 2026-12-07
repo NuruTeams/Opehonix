@@ -138,6 +138,16 @@
           <select id="guild"></select
           ><button id="boost">Применить свободные бусты</button>
           <div id="boosts"></div>
+          <div id="tagState"></div>
+          <button id="unlockTag">Открыть тег · 3 буста</button>
+          <button id="disableTag" class="secondary">
+            Отключить бонус тега
+          </button>
+          <label
+            >Тег сервера<input id="serverTag" maxlength="4" placeholder="NRU"
+          /></label>
+          <button id="saveTag">Сохранить тег</button>
+          <button id="adoptTag" class="secondary">Использовать тег</button>
         </section>
         <section>
           <h2>Друзья</h2>
@@ -239,6 +249,7 @@
             channel.recipients.map((item) => item.username).join(", "),
         );
       if (old) $("dm").value = old;
+      const selectedGuild = $("guild").value;
       $("guild").replaceChildren();
       for (const guild of await api("/users/@me/guilds"))
         option(
@@ -246,6 +257,11 @@
           guild.id,
           guild.name + " · бустов " + guild.premium_subscription_count,
         );
+      if (
+        selectedGuild &&
+        [...$("guild").options].some((option) => option.value === selectedGuild)
+      )
+        $("guild").value = selectedGuild;
       $("friends").replaceChildren();
       for (const relation of await api("/users/@me/relationships")) {
         const item = row(
@@ -284,6 +300,7 @@
       $("boosts").textContent =
         "Свободно: " +
         slots.filter((item) => !item.guild_id && !item.canceled).length;
+      await tagState();
       $("payments").replaceChildren();
       for (const payment of await api("/users/@me/billing/payments"))
         row(
@@ -305,6 +322,69 @@
       status(result.error ? result.error.message : "Готово");
       return result.value;
     }
+    async function tagState() {
+      const guildId = $("guild").value;
+      const controls = [
+        "unlockTag",
+        "disableTag",
+        "serverTag",
+        "saveTag",
+        "adoptTag",
+      ];
+      for (const key of controls) $(key).disabled = !guildId;
+      if (!guildId) {
+        $("tagState").textContent = "Выберите сервер";
+        return;
+      }
+      const state = await api("/guilds/" + guildId + "/powerups");
+      $("tagState").textContent =
+        (state.active ? "Тег открыт" : "Тег закрыт") +
+        " · на тег: " +
+        state.boost_count.spent +
+        " · на уровни: " +
+        state.boost_count.available;
+      $("unlockTag").disabled =
+        state.active ||
+        state.boost_count.available < state.required_boost_count;
+      $("disableTag").disabled = !state.enabled;
+      $("serverTag").disabled = !state.active;
+      $("saveTag").disabled = !state.active;
+      const profile = await api("/guilds/" + guildId + "/profile");
+      $("serverTag").value = profile.guild_profile.tag ?? "";
+      $("adoptTag").disabled = !state.active || !profile.guild_profile.tag;
+    }
+    $("guild").onchange = () => run(tagState);
+    $("unlockTag").onclick = () =>
+      run(async () => {
+        const state = await api("/guilds/" + $("guild").value + "/powerups");
+        await api("/guilds/" + $("guild").value + "/powerups", "POST", {
+          sku_id: state.catalog[0].sku.id,
+        });
+        await refresh();
+      });
+    $("disableTag").onclick = () =>
+      run(async () => {
+        const state = await api("/guilds/" + $("guild").value + "/powerups");
+        await api("/guilds/" + $("guild").value + "/powerups", "DELETE", {
+          sku_id: state.catalog[0].sku.id,
+        });
+        await refresh();
+      });
+    $("saveTag").onclick = () =>
+      run(async () => {
+        await api("/guilds/" + $("guild").value + "/profile", "PATCH", {
+          tag: $("serverTag").value,
+        });
+        await tagState();
+      });
+    $("adoptTag").onclick = () =>
+      run(async () => {
+        await api("/users/@me/clan", "PUT", {
+          identity_guild_id: $("guild").value,
+          identity_enabled: true,
+        });
+        await refresh();
+      });
     $("login").onclick = () =>
       run(async () => {
         const result = await api("/auth/login", "POST", {
