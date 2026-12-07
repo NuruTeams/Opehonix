@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phoenix Local · тестовый сервер</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #11131d;
+      color: #eef0ff;
+      font: 15px system-ui;
+    }
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 36px 24px;
+    }
+    h1 {
+      margin: 0 0 12px;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    .hint {
+      color: #a7afcd;
+    }
+    .test {
+      color: #78e7ba;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    section {
+      background: #1c2030;
+      border: 1px solid #30374f;
+      border-radius: 16px;
+      padding: 22px;
+      margin: 16px 0;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      padding: 12px;
+      border-radius: 9px;
+      border: 1px solid #414b6c;
+    }
+    input,
+    select {
+      background: #111622;
+      color: #fff;
+      width: 100%;
+      margin: 6px 0;
+    }
+    button {
+      background: #5865f2;
+      color: white;
+      cursor: pointer;
+      margin: 8px 6px 8px 0;
+    }
+    button.secondary {
+      background: #30374f;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #9dd5ff;
+    }
+    .row {
+      padding: 10px 0;
+      border-bottom: 1px solid #30374f;
+    }
+    #status {
+      position: sticky;
+      bottom: 12px;
+      background: #30374f;
+      padding: 14px;
+      border-radius: 10px;
+    }
+  </style>
+  <main>
+    <span class="test">LOCAL TEST · никаких реальных списаний</span>
+    <h1>Phoenix Local</h1>
+    <p class="hint">
+      Аккаунты, друзья, личные сообщения и тестовая оплата. Подписки действуют
+      только в вашем эмуляторе.
+    </p>
+    <section id="auth">
+      <h2>Аккаунт</h2>
+      <label
+        >Email<input
+          id="email"
+          type="email"
+          value="local@example.invalid"
+          autocomplete="off"
+      /></label>
+      <label
+        >Пароль локального аккаунта<input
+          id="password"
+          type="password"
+          value="local-test"
+          autocomplete="off"
+      /></label>
+      <label
+        >Имя для регистрации<input id="username" placeholder="username"
+      /></label>
+      <button id="login">Войти</button
+      ><button id="register" class="secondary">Создать аккаунт</button>
+    </section>
+    <div id="app" hidden>
+      <section>
+        <strong id="profile"></strong
+        ><button id="logout" class="secondary">Выйти</button>
+        <div id="premium" class="test"></div>
+      </section>
+      <div class="grid">
+        <section>
+          <h2>Тестовая подписка</h2>
+          <select id="plan"></select>
+          <p class="hint">
+            Стоимость показана для проверки интерфейса. Карта не нужна, деньги
+            не списываются.
+          </p>
+          <button id="pay">Оплатить · тест</button>
+          <div id="subscriptions"></div>
+        </section>
+        <section>
+          <h2>Бусты сервера</h2>
+          <select id="guild"></select
+          ><button id="boost">Применить свободные бусты</button>
+          <div id="boosts"></div>
+        </section>
+        <section>
+          <h2>Друзья</h2>
+          <input id="friend" placeholder="Имя локального пользователя" /><button
+            id="addFriend"
+          >
+            Добавить друга
+          </button>
+          <div id="friends"></div>
+        </section>
+        <section>
+          <h2>Личные сообщения</h2>
+          <input
+            id="recipient"
+            placeholder="ID локального пользователя"
+          /><button id="openDm">Открыть диалог</button
+          ><select id="dm"></select>
+          <div id="messages"></div>
+          <input id="content" placeholder="Сообщение" /><button id="send">
+            Отправить</button
+          ><button id="refresh" class="secondary">Обновить</button>
+        </section>
+        <section>
+          <h2>Серверы</h2>
+          <input id="guildName" placeholder="Имя нового сервера" /><button
+            id="createGuild"
+          >
+            Создать сервер</button
+          ><input id="invite" placeholder="Код приглашения" /><button
+            id="joinGuild"
+          >
+            Присоединиться
+          </button>
+        </section>
+        <section>
+          <h2>История тестовых оплат</h2>
+          <div id="payments"></div>
+        </section>
+      </div>
+    </div>
+    <p id="status" role="status">Войдите в локальный аккаунт.</p>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    let token = sessionStorage.getItem("local-token") ?? "";
+    async function api(path, method = "GET", data) {
+      const response = await fetch("/api/v9" + path, {
+        method,
+        headers: { "content-type": "application/json", authorization: token },
+        ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+      });
+      const result = response.status === 204 ? null : await response.json();
+      if (!response.ok)
+        return Promise.reject(new Error(result.message ?? "Ошибка запроса"));
+      return result;
+    }
+    function status(text) {
+      $("status").textContent = text;
+    }
+    function row(parent, text) {
+      const item = document.createElement("div");
+      item.className = "row";
+      item.textContent = text;
+      parent.append(item);
+      return item;
+    }
+    function option(parent, value, text) {
+      const item = document.createElement("option");
+      item.value = value;
+      item.textContent = text;
+      parent.append(item);
+    }
+    async function messages() {
+      $("messages").replaceChildren();
+      if (!$("dm").value) return;
+      for (const message of (
+        await api("/channels/" + $("dm").value + "/messages")
+      ).reverse())
+        row($("messages"), message.author.username + ": " + message.content);
+    }
+    async function refresh() {
+      const user = await api("/users/@me");
+      $("auth").hidden = true;
+      $("app").hidden = false;
+      $("profile").textContent = user.username + " · ID " + user.id;
+      $("premium").textContent =
+        user.premium_type === 2
+          ? "Nitro активно · локальная тестовая подписка"
+          : user.premium_type
+            ? "Nitro Basic активно"
+            : "Nitro не активно";
+      const old = $("dm").value;
+      $("dm").replaceChildren();
+      for (const channel of await api("/users/@me/channels"))
+        option(
+          $("dm"),
+          channel.id,
+          channel.name ??
+            channel.recipients.map((item) => item.username).join(", "),
+        );
+      if (old) $("dm").value = old;
+      $("guild").replaceChildren();
+      for (const guild of await api("/users/@me/guilds"))
+        option(
+          $("guild"),
+          guild.id,
+          guild.name + " · бустов " + guild.premium_subscription_count,
+        );
+      $("friends").replaceChildren();
+      for (const relation of await api("/users/@me/relationships")) {
+        const item = row(
+          $("friends"),
+          relation.user.username +
+            " · " +
+            {
+              1: "друг",
+              2: "заблокирован",
+              3: "входящая заявка",
+              4: "исходящая заявка",
+            }[relation.type],
+        );
+        if (relation.type === 3) {
+          const button = document.createElement("button");
+          button.textContent = "Принять";
+          button.onclick = () =>
+            run(() =>
+              api("/users/@me/relationships/" + relation.id, "PUT", {}).then(
+                refresh,
+              ),
+            );
+          item.append(button);
+        }
+      }
+      $("subscriptions").replaceChildren();
+      for (const item of await api("/users/@me/billing/subscriptions"))
+        row(
+          $("subscriptions"),
+          "Подписка " +
+            item.id +
+            " · до " +
+            new Date(item.current_period_end).toLocaleDateString(),
+        );
+      const slots = await api("/users/@me/guilds/premium/subscription-slots");
+      $("boosts").textContent =
+        "Свободно: " +
+        slots.filter((item) => !item.guild_id && !item.canceled).length;
+      $("payments").replaceChildren();
+      for (const payment of await api("/users/@me/billing/payments"))
+        row(
+          $("payments"),
+          payment.description +
+            " · " +
+            (payment.amount / 100).toFixed(2) +
+            " " +
+            payment.currency.toUpperCase() +
+            " · тестовая оплата",
+        );
+      await messages();
+    }
+    async function run(operation) {
+      const result = await operation().then(
+        (value) => ({ value }),
+        (error) => ({ error }),
+      );
+      status(result.error ? result.error.message : "Готово");
+      return result.value;
+    }
+    $("login").onclick = () =>
+      run(async () => {
+        const result = await api("/auth/login", "POST", {
+          login: $("email").value,
+          password: $("password").value,
+        });
+        token = result.token;
+        sessionStorage.setItem("local-token", token);
+        await refresh();
+      });
+    $("register").onclick = () =>
+      run(async () => {
+        const result = await api("/auth/register", "POST", {
+          email: $("email").value,
+          username: $("username").value,
+          password: $("password").value,
+        });
+        token = result.token;
+        sessionStorage.setItem("local-token", token);
+        await refresh();
+      });
+    $("logout").onclick = () => {
+      token = "";
+      sessionStorage.removeItem("local-token");
+      $("auth").hidden = false;
+      $("app").hidden = true;
+    };
+    $("pay").onclick = () =>
+      run(async () => {
+        $("pay").disabled = true;
+        const result = await api("/users/@me/billing/checkout", "POST", {
+          plan_id: $("plan").value,
+          idempotency_key: crypto.randomUUID(),
+        }).then(
+          (value) => ({ value }),
+          (error) => ({ error }),
+        );
+        $("pay").disabled = false;
+        if (result.error) return Promise.reject(result.error);
+        await refresh();
+        status("Тестовая оплата выполнена. Деньги не списаны.");
+      });
+    $("boost").onclick = () =>
+      run(async () => {
+        const slots = (
+          await api("/users/@me/guilds/premium/subscription-slots")
+        ).filter((item) => !item.guild_id && !item.canceled);
+        await api(
+          "/guilds/" + $("guild").value + "/premium/subscriptions",
+          "PUT",
+          { slot_ids: slots.map((item) => item.id) },
+        );
+        await refresh();
+      });
+    $("addFriend").onclick = () =>
+      run(() =>
+        api("/users/@me/relationships", "POST", {
+          username: $("friend").value,
+        }).then(refresh),
+      );
+    $("openDm").onclick = () =>
+      run(async () => {
+        const channel = await api("/users/@me/channels", "POST", {
+          recipients: [$("recipient").value],
+        });
+        await refresh();
+        $("dm").value = channel.id;
+        await messages();
+      });
+    $("send").onclick = () =>
+      run(async () => {
+        await api("/channels/" + $("dm").value + "/messages", "POST", {
+          content: $("content").value,
+          nonce: crypto.randomUUID(),
+        });
+        $("content").value = "";
+        await messages();
+      });
+    $("refresh").onclick = () => run(refresh);
+    $("dm").onchange = () => run(messages);
+    $("createGuild").onclick = () =>
+      run(() =>
+        api("/guilds", "POST", { name: $("guildName").value }).then(refresh),
+      );
+    $("joinGuild").onclick = () =>
+      run(() => api("/invites/" + $("invite").value, "POST", {}).then(refresh));
+    const plans = await api("/billing/subscription-plans").then(
+      (value) => value,
+      () => [],
+    );
+    for (const plan of plans)
+      option(
+        $("plan"),
+        plan.id,
+        plan.name + " · " + (plan.price / 100).toFixed(2) + " USD",
+      );
+    if (token) await run(refresh);
+  </script>
+</html>

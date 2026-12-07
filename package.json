@@ -1,0 +1,19 @@
+{
+  "name": "discord-phoenix-local-lab",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node srv/index.js",
+    "test": "node --test srv/tests/*.test.js"
+  },
+  "dependencies": {
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "prettier": "3.7.4"
+  }
+}

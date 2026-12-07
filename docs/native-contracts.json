@@ -1,0 +1,651 @@
+{
+  "architecture": "AMD64",
+  "client_version": "0.1.0.2383",
+  "sha256": "2a88fbc673a73937c3995c189b8127b3477afee468479bbf14d9c30d1e0a2945",
+  "method": "ASCII markers, PE RVAs, RIP-relative LEA references, Capstone",
+  "markers": {
+    "/users/@me/clan": [
+      {
+        "rva": "0x16ef9828",
+        "references": [
+          {
+            "rva": "0xf51fa04",
+            "instructions": [
+              "0x14f51fa04: lea rax, [rip + 0x79d9e1d]",
+              "0x14f51fa0b: mov qword ptr [r12 + 0x2c8], rax",
+              "0x14f51fa13: mov qword ptr [r12 + 0x2d0], 0xf",
+              "0x14f51fa1f: mov qword ptr [r12 + 0x2d8], rsi",
+              "0x14f51fa27: mov qword ptr [r12 + 0x2e0], r15"
+            ]
+          }
+        ]
+      }
+    ],
+    "primary_guild": [
+      {
+        "rva": "0x15a8e418",
+        "references": [
+          {
+            "rva": "0x53468ec",
+            "instructions": [
+              "0x1453468ec: lea rdx, [rip + 0x10747b25]",
+              "0x1453468f3: lea rcx, [rbp + 0xd0]",
+              "0x1453468fa: push 0x10",
+              "0x1453468fc: pop r8",
+              "0x1453468fe: call 0x14000abd4"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15e089c8",
+        "references": [
+          {
+            "rva": "0x65f7324",
+            "instructions": [
+              "0x1465f7324: lea rdx, [rip + 0xf81169d]",
+              "0x1465f732b: mov r8d, 0xd",
+              "0x1465f7331: mov rcx, rdi",
+              "0x1465f7334: call 0x146c26810",
+              "0x1465f7339: test rax, rax"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15e1c548",
+        "references": [
+          {
+            "rva": "0x66dac8d",
+            "instructions": [
+              "0x1466dac8d: lea rdx, [rip + 0xf7418b4]",
+              "0x1466dac94: mov r8d, 0xd",
+              "0x1466dac9a: mov rcx, rdi",
+              "0x1466dac9d: call 0x152c841d0",
+              "0x1466daca2: test eax, eax"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15e987d8",
+        "references": [
+          {
+            "rva": "0x6c3008e",
+            "instructions": [
+              "0x146c3008e: lea rdx, [rip + 0xf268743]",
+              "0x146c30095: mov rcx, rbp",
+              "0x146c30098: mov r8d, 0xd",
+              "0x146c3009e: call 0x146c86e00",
+              "0x146c300a3: nop "
+            ]
+          },
+          {
+            "rva": "0x6c3630a",
+            "instructions": [
+              "0x146c3630a: lea rdx, [rip + 0xf2624c7]",
+              "0x146c36311: mov r8d, 0xd",
+              "0x146c36317: mov rcx, rsi",
+              "0x146c3631a: call 0x146d65a00",
+              "0x146c3631f: lea r9, [rdi + 0x8c]"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15e9c55c",
+        "references": [
+          {
+            "rva": "0x6c72761",
+            "instructions": [
+              "0x146c72761: lea rcx, [rip + 0xf229df4]",
+              "0x146c72768: mov edx, 0xd",
+              "0x146c7276d: call 0x152d8c820",
+              "0x146c72772: nop ",
+              "0x146c72773: jmp 0x146c72b84"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15f55fb2",
+        "references": [
+          {
+            "rva": "0x75f2dc2",
+            "instructions": [
+              "0x1475f2dc2: lea rdx, [rip + 0xe9631e9]",
+              "0x1475f2dc9: lea rcx, [rbp + 0x4c0]",
+              "0x1475f2dd0: mov r8d, 0xd",
+              "0x1475f2dd6: call 0x146d25d80",
+              "0x1475f2ddb: nop "
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15fd0fc3",
+        "references": [
+          {
+            "rva": "0x7b9a068",
+            "instructions": [
+              "0x147b9a068: lea rcx, [rip + 0xe436f54]",
+              "0x147b9a06f: push 0xd",
+              "0x147b9a071: pop rdx",
+              "0x147b9a072: call 0x152d8c820",
+              "0x147b9a077: mov qword ptr [rbp + 0x8c8], rax"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x162bb356",
+        "references": [
+          {
+            "rva": "0x8c5de0d",
+            "instructions": [
+              "0x148c5de0d: lea rcx, [rip + 0xd65d542]",
+              "0x148c5de14: mov edx, 0xd",
+              "0x148c5de19: jmp 0x148c5de35",
+              "0x148c5de1b: lea rcx, [rip + 0xd65cce2]",
+              "0x148c5de22: mov edx, 2"
+            ]
+          }
+        ]
+      }
+    ],
+    "identity_enabled": [
+      {
+        "rva": "0x15ea2635",
+        "references": [
+          {
+            "rva": "0x6cb5e9d",
+            "instructions": [
+              "0x146cb5e9d: lea rdx, [rip + 0xf1ec791]",
+              "0x146cb5ea4: mov qword ptr [rsp + 0x38], rdx",
+              "0x146cb5ea9: lea rdx, [rip + 0xf1ec708]",
+              "0x146cb5eb0: mov qword ptr [rsp + 0x30], rdx",
+              "0x146cb5eb5: mov qword ptr [rsp + 0x28], rcx"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x162ba920",
+        "references": []
+      },
+      {
+        "rva": "0x162bb2a4",
+        "references": [
+          {
+            "rva": "0x8c528fe",
+            "instructions": [
+              "0x148c528fe: lea rcx, [rip + 0xd66899f]",
+              "0x148c52905: mov edx, 0x10",
+              "0x148c5290a: call 0x152d8c820",
+              "0x148c5290f: nop ",
+              "0x148c52910: jmp 0x148c52721"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x16609995",
+        "references": [
+          {
+            "rva": "0xa0fb4cf",
+            "instructions": [
+              "0x14a0fb4cf: lea rdx, [rip + 0xc50e4bf]",
+              "0x14a0fb4d6: mov rcx, rbp",
+              "0x14a0fb4d9: mov r8d, 0x10",
+              "0x14a0fb4df: call 0x146c81110",
+              "0x14a0fb4e4: nop "
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x167b1849",
+        "references": [
+          {
+            "rva": "0xaf5cdb9",
+            "instructions": [
+              "0x14af5cdb9: lea rdx, [rip + 0xb854a89]",
+              "0x14af5cdc0: lea rcx, [rsp + 0x28]",
+              "0x14af5cdc5: mov r8d, 0x10",
+              "0x14af5cdcb: call 0x146c28e50",
+              "0x14af5cdd0: test rax, rax"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x16ef9818",
+        "references": []
+      }
+    ],
+    "GUILD_TAGS": [
+      {
+        "rva": "0x132529d8",
+        "references": [
+          {
+            "rva": "0x17f6182",
+            "instructions": [
+              "0x1417f6182: lea r8, [rip + 0x11a5c84f]",
+              "0x1417f6189: push 0xa",
+              "0x1417f618b: pop r9",
+              "0x1417f618d: call 0x146ad38c0",
+              "0x1417f6192: nop "
+            ]
+          },
+          {
+            "rva": "0x1898e28",
+            "instructions": [
+              "0x141898e28: lea r8, [rip + 0x119b9ba9]",
+              "0x141898e2f: push 0xa",
+              "0x141898e31: pop r9",
+              "0x141898e33: mov rdx, qword ptr [rbp + 0x2608]",
+              "0x141898e3a: call 0x146ad38c0"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x134dacd8",
+        "references": []
+      },
+      {
+        "rva": "0x15b95b30",
+        "references": []
+      },
+      {
+        "rva": "0x15b95b4a",
+        "references": []
+      },
+      {
+        "rva": "0x15b95b64",
+        "references": []
+      },
+      {
+        "rva": "0x15b95b7f",
+        "references": []
+      },
+      {
+        "rva": "0x15e8282a",
+        "references": []
+      },
+      {
+        "rva": "0x165e7a1c",
+        "references": []
+      }
+    ],
+    "premium_features": [
+      {
+        "rva": "0x15a97377",
+        "references": []
+      },
+      {
+        "rva": "0x166b00d4",
+        "references": [
+          {
+            "rva": "0xa7c7b77",
+            "instructions": [
+              "0x14a7c7b77: lea rcx, [rip + 0xbee8556]",
+              "0x14a7c7b7e: mov edx, 0x10",
+              "0x14a7c7b83: call 0x152d8c820",
+              "0x14a7c7b88: nop ",
+              "0x14a7c7b89: jmp 0x14a7c7e12"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x168f7ea0",
+        "references": []
+      },
+      {
+        "rva": "0x168f85db",
+        "references": []
+      },
+      {
+        "rva": "0x16e51933",
+        "references": [
+          {
+            "rva": "0xebaf318",
+            "instructions": [
+              "0x14ebaf318: lea rdx, [rip + 0x82a2614]",
+              "0x14ebaf31f: lea rcx, [rbp + 0x38]",
+              "0x14ebaf323: push 0x10",
+              "0x14ebaf325: pop r8",
+              "0x14ebaf327: call 0x14eadf99e"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x16ee58e5",
+        "references": [
+          {
+            "rva": "0xf3e687c",
+            "instructions": [
+              "0x14f3e687c: lea rdx, [rip + 0x7aff062]",
+              "0x14f3e6883: mov r8d, 0x10",
+              "0x14f3e6889: jmp 0x14660cba0",
+              "0x14f3e688e: int3 ",
+              "0x14f3e688f: int3 "
+            ]
+          }
+        ]
+      }
+    ],
+    "VOICE_STATE_UPDATE": [
+      {
+        "rva": "0x15b1584e",
+        "references": [
+          {
+            "rva": "0x5c70df1",
+            "instructions": [
+              "0x145c70df1: lea rax, [rip + 0xfea4a56]",
+              "0x145c70df8: mov qword ptr [rsp + 0x20], rax",
+              "0x145c70dfd: mov qword ptr [rsp + 0x28], 0x12",
+              "0x145c70e06: mov rcx, rbx",
+              "0x145c70e09: mov rdx, r15"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15dde237",
+        "references": [
+          {
+            "rva": "0x63f58b0",
+            "instructions": [
+              "0x1463f58b0: lea rcx, [rip + 0xf9e8980]",
+              "0x1463f58b7: lea r8, [rbp - 0x10]",
+              "0x1463f58bb: mov edx, 0x12",
+              "0x1463f58c0: mov r9d, 1",
+              "0x1463f58c6: call 0x1490f015d"
+            ]
+          },
+          {
+            "rva": "0x63fd803",
+            "instructions": [
+              "0x1463fd803: lea rcx, [rip + 0xf9e0a2d]",
+              "0x1463fd80a: lea r8, [rbp - 0x10]",
+              "0x1463fd80e: mov edx, 0x12",
+              "0x1463fd813: mov r9d, 1",
+              "0x1463fd819: call 0x1490f015d"
+            ]
+          },
+          {
+            "rva": "0x63fd82b",
+            "instructions": [
+              "0x1463fd82b: lea rcx, [rip + 0xf9e0a05]",
+              "0x1463fd832: lea r8, [rbp - 0x10]",
+              "0x1463fd836: mov edx, 0x12",
+              "0x1463fd83b: mov r9d, 1",
+              "0x1463fd841: call 0x1490f015d"
+            ]
+          },
+          {
+            "rva": "0x63ff1bb",
+            "instructions": [
+              "0x1463ff1bb: lea rcx, [rip + 0xf9df075]",
+              "0x1463ff1c2: lea r8, [rsp + 0x24]",
+              "0x1463ff1c7: mov edx, 0x12",
+              "0x1463ff1cc: mov r9d, 1",
+              "0x1463ff1d2: call 0x1490f015d"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15e01f3a",
+        "references": [
+          {
+            "rva": "0x65cac4e",
+            "instructions": [
+              "0x1465cac4e: lea rax, [rip + 0xf8372e5]",
+              "0x1465cac55: mov qword ptr [rsi], rax",
+              "0x1465cac58: mov qword ptr [rsi + 8], 0x12",
+              "0x1465cac60: add rsp, 0x248",
+              "0x1465cac67: pop rbx"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15e0aad0",
+        "references": []
+      },
+      {
+        "rva": "0x15eabea3",
+        "references": [
+          {
+            "rva": "0x6cf2fe0",
+            "instructions": [
+              "0x146cf2fe0: lea rbx, [rip + 0xf1b8ebc]",
+              "0x146cf2fe7: mov r14d, 0x12",
+              "0x146cf2fed: jmp 0x146cf3056",
+              "0x146cf2fef: lea rbx, [rip + 0xf1b8eee]",
+              "0x146cf2ff6: mov r14d, 0xf"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x15f552a4",
+        "references": []
+      },
+      {
+        "rva": "0x15f552b6",
+        "references": []
+      },
+      {
+        "rva": "0x162eda1c",
+        "references": []
+      }
+    ],
+    "VOICE_SERVER_UPDATE": [
+      {
+        "rva": "0x15e0aae2",
+        "references": []
+      },
+      {
+        "rva": "0x15f55291",
+        "references": []
+      },
+      {
+        "rva": "0x162eda09",
+        "references": []
+      },
+      {
+        "rva": "0x165f9ebf",
+        "references": []
+      }
+    ],
+    "max_dave_protocol_version": [
+      {
+        "rva": "0x168351cd",
+        "references": [
+          {
+            "rva": "0xb513f37",
+            "instructions": [
+              "0x14b513f37: lea rdx, [rip + 0xb32128f]",
+              "0x14b513f3e: mov rcx, rbp",
+              "0x14b513f41: push 0x19",
+              "0x14b513f43: pop r8",
+              "0x14b513f45: call 0x14e17240f"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x171db1d2",
+        "references": [
+          {
+            "rva": "0x104af7f7",
+            "instructions": [
+              "0x1504af7f7: lea rdx, [rip + 0x6d2b9d4]",
+              "0x1504af7fe: lea rcx, [rbp + 0x428]",
+              "0x1504af805: push 0x19",
+              "0x1504af807: pop r8",
+              "0x1504af809: call 0x152f3c8e2"
+            ]
+          },
+          {
+            "rva": "0x104b0fc9",
+            "instructions": [
+              "0x1504b0fc9: lea rdx, [rip + 0x6d2a202]",
+              "0x1504b0fd0: lea rcx, [rbp + 0x428]",
+              "0x1504b0fd7: push 0x19",
+              "0x1504b0fd9: pop r8",
+              "0x1504b0fdb: call 0x152f3c974"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x171de370",
+        "references": [
+          {
+            "rva": "0x10538af4",
+            "instructions": [
+              "0x150538af4: lea rdx, [rip + 0x6ca5875]",
+              "0x150538afb: lea rcx, [rbp + 0x708]",
+              "0x150538b02: push 0x19",
+              "0x150538b04: pop r8",
+              "0x150538b06: call 0x152f3c8e2"
+            ]
+          },
+          {
+            "rva": "0x10539c7b",
+            "instructions": [
+              "0x150539c7b: lea rdx, [rip + 0x6ca46ee]",
+              "0x150539c82: lea rcx, [rbp + 0x708]",
+              "0x150539c89: push 0x19",
+              "0x150539c8b: pop r8",
+              "0x150539c8d: call 0x152f3c974"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x171ed4b0",
+        "references": [
+          {
+            "rva": "0x105f65e7",
+            "instructions": [
+              "0x1505f65e7: lea r8, [rip + 0x6bf6ec2]",
+              "0x1505f65ee: mov r9d, 0x19",
+              "0x1505f65f4: mov rcx, rbx",
+              "0x1505f65f7: mov rdx, rdi",
+              "0x1505f65fa: call 0x14003ee13"
+            ]
+          },
+          {
+            "rva": "0x105f887a",
+            "instructions": [
+              "0x1505f887a: lea r8, [rip + 0x6bf4c2f]",
+              "0x1505f8881: mov r9d, 0x19",
+              "0x1505f8887: mov rcx, rbx",
+              "0x1505f888a: mov rdx, rdi",
+              "0x1505f888d: call 0x14003ee13"
+            ]
+          }
+        ]
+      }
+    ],
+    "aead_aes256_gcm_rtpsize": [
+      {
+        "rva": "0x16836b38",
+        "references": []
+      },
+      {
+        "rva": "0x1704b997",
+        "references": [
+          {
+            "rva": "0xfa762b0",
+            "instructions": [
+              "0x14fa762b0: lea rax, [rip + 0x75d56e0]",
+              "0x14fa762b7: mov edx, 0x17",
+              "0x14fa762bc: ret ",
+              "0x14fa762bd: int3 ",
+              "0x14fa762be: int3 "
+            ]
+          },
+          {
+            "rva": "0xfa744fd",
+            "instructions": [
+              "0x14fa744fd: lea rcx, [rip + 0x75d7493]",
+              "0x14fa74504: mov edx, 0x1f",
+              "0x14fa74509: lea r8, [rip + 0x75d7468]",
+              "0x14fa74510: jmp 0x14fa7453e",
+              "0x14fa74512: call 0x152f132b0"
+            ]
+          },
+          {
+            "rva": "0xfa74537",
+            "instructions": [
+              "0x14fa74537: lea r8, [rip + 0x75d7459]",
+              "0x14fa7453e: mov qword ptr [rsp + 0x28], r8",
+              "0x14fa74543: mov qword ptr [rsp + 0x30], rdx",
+              "0x14fa74548: mov qword ptr [rsp + 0x38], rcx",
+              "0x14fa7454d: mov qword ptr [rsp + 0x40], rax"
+            ]
+          }
+        ]
+      }
+    ],
+    "secret_key": [
+      {
+        "rva": "0x16835336",
+        "references": [
+          {
+            "rva": "0xb514639",
+            "instructions": [
+              "0x14b514639: lea r8, [rip + 0xb320cf6]",
+              "0x14b514640: mov r9d, 0xa",
+              "0x14b514646: mov rcx, rbx",
+              "0x14b514649: mov rdx, rdi",
+              "0x14b51464c: call 0x14003ee13"
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x16c482f4",
+        "references": [
+          {
+            "rva": "0xdd131e1",
+            "instructions": [
+              "0x14dd131e1: lea rcx, [rip + 0x8f3510c]",
+              "0x14dd131e8: push 0xa",
+              "0x14dd131ea: pop rdx",
+              "0x14dd131eb: call 0x152d8c820",
+              "0x14dd131f0: nop "
+            ]
+          }
+        ]
+      },
+      {
+        "rva": "0x16cd5d66",
+        "references": []
+      },
+      {
+        "rva": "0x16ed477a",
+        "references": [
+          {
+            "rva": "0xf2e9d34",
+            "instructions": [
+              "0x14f2e9d34: lea r8, [rip + 0x7beaa3f]",
+              "0x14f2e9d3b: mov r9d, 0xa",
+              "0x14f2e9d41: mov rcx, rbx",
+              "0x14f2e9d44: mov rdx, rdi",
+              "0x14f2e9d47: call 0x14003ee13"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

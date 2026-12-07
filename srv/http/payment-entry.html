@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Локальный способ оплаты</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 14px system-ui;
+      color: #f2f3f5;
+      background: #232428;
+    }
+    body {
+      margin: 0;
+      padding: 18px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      color: #b5bac1;
+      line-height: 1.5;
+    }
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 12px 18px;
+      background: #5865f2;
+      color: white;
+      cursor: pointer;
+    }
+    .card {
+      border: 1px solid #4e5058;
+      border-radius: 8px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+    .badge {
+      color: #78e7ba;
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+    }
+    input {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 5px;
+      border: 1px solid #4e5058;
+      border-radius: 5px;
+      padding: 10px;
+      background: #1e1f22;
+      color: #fff;
+      font: inherit;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    button {
+      width: 100%;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    h2,
+    p {
+      margin: 0 0 12px;
+    }
+  </style>
+  <body>
+    <h2>Карта · локальная проверка</h2>
+    <p>Номер и CVC не отправляются на сервер. Списаний нет.</p>
+    <form id="card" autocomplete="off">
+      <label
+        >Номер карты<input
+          id="number"
+          inputmode="numeric"
+          maxlength="24"
+          placeholder="4242 4242 4242 4242"
+          autocomplete="off"
+      /></label>
+      <div class="split">
+        <label
+          >Срок действия<input
+            id="expiry"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="ММ/ГГ"
+            autocomplete="off"
+        /></label>
+        <label
+          >CVC<input
+            id="cvc"
+            type="password"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="123"
+            autocomplete="off"
+        /></label>
+      </div>
+      <label
+        >Имя на карте<input
+          id="name"
+          maxlength="100"
+          placeholder="CARDHOLDER"
+          autocomplete="off"
+      /></label>
+      <button id="submit" type="submit" disabled>
+        Добавить · локальный тест
+      </button>
+    </form>
+    <p id="status" role="status"></p>
+    <script src="/desktop-payment-entry/app.js"></script>
+  </body>
+</html>
